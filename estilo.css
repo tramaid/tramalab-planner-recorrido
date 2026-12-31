@@ -14,9 +14,9 @@ button:focus-visible { outline: 3px solid var(--letra); outline-offset: 3px }
 .lectura { max-width: 42rem; margin: 0 auto; padding: 2rem var(--margen); line-height: 1.5 }
 .lectura :is(h2, h3) { font-family: Archivo, sans-serif; font-weight: 900; line-height: 1 }
 .anda .lectura { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-html:not(.anda) :is(canvas, .barra, .rapido, .acciones, #como, .modo) { display: none }
+html:not(.anda) :is(canvas, .barra, .rapido, .acciones, .modo) { display: none }
 
-canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; object-fit: cover; object-position: 50% 0; touch-action: pan-y }
+canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; object-fit: cover; object-position: 50% 0; touch-action: pan-y pinch-zoom }
 
 .barra { position: fixed; z-index: 3; inset: auto 0 0; height: calc(clamp(84px, 12.2svh, 132px) + env(safe-area-inset-bottom)); padding: 0 var(--margen) env(safe-area-inset-bottom); display: grid; grid-template-columns: minmax(clamp(230px, 24vw, 460px), max-content) minmax(0, 1fr) auto; align-items: center; column-gap: 24px; pointer-events: none; transition: visibility 0s }
 .barra[data-lejos="true"] { visibility: hidden; transition-delay: .5s }
@@ -28,7 +28,7 @@ canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; ob
 .nombre > span, .texto > span { grid-area: 1 / 1; display: block }
 .nombre { font: 900 clamp(30px, 5.3svh, 58px)/1.14 Archivo, sans-serif; letter-spacing: -.012em; white-space: nowrap }
 /* Reserva el ancho del nombre más largo, para que ninguno se corte ni corra el texto. */
-.nombre::after { content: '12 Cómo está hecho'; height: 0; overflow: hidden; visibility: hidden }
+.nombre::after { content: '10 Resultados'; height: 0; overflow: hidden; visibility: hidden }
 .nombre b { color: var(--rojo); margin-right: .34em; font-weight: 900 }
 .texto { font-weight: 500; font-size: clamp(16px, 2.65svh, 30px); line-height: 1.28; color: var(--suave); letter-spacing: -.008em; text-wrap: balance }
 .controles { display: flex; gap: 4px; pointer-events: auto; transition: opacity .3s }
@@ -54,12 +54,18 @@ canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; ob
 .tramos span b { display: block; color: var(--rojo) }
 @media (min-width: 1160px) { .tramos span { white-space: nowrap } }
 .tramos[data-lista]::before, .tramos[data-lista] span { opacity: 1; visibility: visible; transform: none }
-@media (hover: hover) { .tramos:hover::before, .tramos:hover span { opacity: 1; visibility: visible; transform: none; transition-delay: .08s } .tramos button:hover::before { background: var(--letra) } .tramos button:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em } }
+@media (hover: hover) { .tramos:not([data-elegido]):hover::before, .tramos:not([data-elegido]):hover span { opacity: 1; visibility: visible; transform: none; transition-delay: .08s } .tramos button:hover::before { background: var(--letra) } .tramos button:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em } }
 
 .rapido { position: fixed; z-index: 2; right: var(--margen); bottom: calc(clamp(84px, 12.2svh, 132px) + env(safe-area-inset-bottom) + 24px); display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 42px; background: var(--rojo); color: #000; font: 600 clamp(14px, 2.2svh, 22px)/1 Inter, sans-serif; opacity: 0; transition: opacity .25s; pointer-events: none }
 .rapido:not([data-que=""]) { opacity: 1 }
 .rapido svg { width: 24px; height: 17px }
-.rapido[data-que="carga"] svg { display: none }
+.rapido[data-que="carga"] svg, .rapido .abajo, .rapido.papel svg:not(.abajo) { display: none }
+/* “Bajá para seguir” ocupa el mismo lugar, en papel: no avisa una demora, invita. */
+.rapido.papel { background: #f2eee6; color: #11100f; box-shadow: 0 6px 20px -8px rgb(0 0 0 / .55) }
+.rapido.papel .abajo { display: block; width: 18px; height: 18px; fill: currentColor }
+body:has(.tramos:is([data-lista], :not([data-elegido]):hover)) .rapido.papel { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) { .rapido.papel[data-que="seguir"] .abajo { animation: invita 1.4s .3s ease-in-out 3 } }
+@keyframes invita { 50% { transform: translateY(3px) } }
 
 .pliego { position: fixed; z-index: 1; inset: 0; pointer-events: none }
 .pliego button { pointer-events: auto }
@@ -70,13 +76,12 @@ canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; ob
 /* Portada */
 .portada { padding: clamp(20px, 3.6svh, 40px) var(--margen) 0 }
 .anda .portada { position: fixed; z-index: 2; inset: 0 0 auto; pointer-events: none; will-change: transform }
-.anda:not(.letras) .portada :is(h1, .bajada, #como, .marca span) { visibility: hidden }
+.anda:not(.letras) .portada :is(h1, .bajada, .marca span) { visibility: hidden }
 .portada :is(button, p, h1) { pointer-events: auto }
 .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 24px }
 .marca { display: flex; align-items: center; font: 700 clamp(13px, 1.25vw, 20px)/1 Figtree, sans-serif; letter-spacing: .06em; text-transform: uppercase }
 .marca img { display: block; width: clamp(150px, 14.5vw, 240px); height: auto }
 .marca span { margin-left: clamp(12px, 1.2vw, 20px); padding: .7em 0 .7em clamp(12px, 1.2vw, 20px); border-left: 1px solid #615c54 }
-#como { min-height: 44px; white-space: nowrap; font-weight: 600; font-size: 16px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em }
 .tesis { margin-top: clamp(20px, 6.4svh, 96px) }
 .portada h1 { margin: 0; font: 900 clamp(40px, min(6.7vw, 11.6svh), 150px)/.95 Archivo, sans-serif; letter-spacing: -.012em }
 .portada h1 span { display: block; overflow: clip; overflow-clip-margin: .14em }
@@ -84,9 +89,8 @@ canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; ob
 .acciones { display: flex; gap: 12px; flex: none }
 .acciones button { min-height: 52px; padding: 0 24px; font-weight: 600; font-size: 17px; border: 1px solid var(--letra); border-radius: 4px; transition: background .15s, color .15s }
 #empezar { background: var(--rojo); border-color: var(--rojo); color: #000 }
-@media (hover: hover) { #empezar:hover { background: #f0563f; border-color: #f0563f } #vermapa:hover { background: var(--letra); color: var(--fondo) } #como:hover { text-decoration-thickness: 3px } }
-.dicho { max-width: 34em; font-weight: 500; font-size: clamp(16px, 1.25vw, 21px); line-height: 1.42; color: var(--suave) }
-.modo { white-space: nowrap }
+@media (hover: hover) { #empezar:hover { background: #f0563f; border-color: #f0563f } #vermapa:hover { background: var(--letra); color: var(--fondo) } }
+.dicho { max-width: 34em; font-weight: 500; font-size: clamp(16px, 1.25vw, 21px); line-height: 1.42; color: var(--suave); text-wrap: pretty }
 .anda canvas { opacity: 0 }
 .lista canvas { opacity: 1 }
 @keyframes sube { from { transform: translateY(105%) } }
@@ -102,20 +106,17 @@ canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; ob
   .portada h1 { font-size: clamp(40px, min(13.4vw, 8.2svh), 110px) }
   .portada h1 { text-wrap: balance }
   .portada h1 span { display: inline }
-  .cabeza { gap: 12px }
   .marca img { width: clamp(128px, 33vw, 230px) }
   .marca span { margin-left: 9px; padding-left: 9px; font-size: clamp(11.5px, 2.9vw, 18px) }
-  #como { font-size: clamp(14px, 3.8vw, 19px) }
   .bajada { flex-direction: column-reverse; align-items: stretch; gap: 20px }
   .acciones button { flex: 1; padding: 0 12px }
-  .modo { white-space: normal }
   .tramos { gap: 3px }
   .tramos button, .tramos::before { pointer-events: none }
   .barra { pointer-events: auto }
   .nombre::after { display: none }
   .rapido { bottom: calc(136px + env(safe-area-inset-bottom) + 14px); height: 34px; padding: 0 12px }
   .rapido svg { width: 18px; height: 13px }
-  .indice { position: absolute; inset: auto var(--margen) calc(136px + env(safe-area-inset-bottom)); padding-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, auto); grid-auto-flow: column; column-gap: 16px }
+  .indice { position: absolute; inset: auto var(--margen) calc(136px + env(safe-area-inset-bottom)); padding-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--filas, 5), auto); grid-auto-flow: column; column-gap: 16px }
   .indice button { width: 100%; min-height: 46px; text-align: left; font: 900 clamp(19px, 5.2vw, 30px)/1 Archivo, sans-serif; border-top: 1px solid var(--raya) }
   .indice b { display: inline-block; min-width: 1.35em; color: var(--rojo) }
 }

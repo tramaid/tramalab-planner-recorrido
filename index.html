@@ -20,19 +20,19 @@
 <link rel="canonical" href="https://tramaid.github.io/tramalab-planner-recorrido/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script>if(location.protocol!=='file:')for(const l of ['archivo-condensada-var','inter-var'])document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'font',type:'font/woff2',crossOrigin:'',href:'letras/'+l+'.woff2'}))</script>
-<link rel="stylesheet" href="estilo.css?v=qg3izq">
+<link rel="stylesheet" href="estilo.css?v=3det61">
 <script>document.documentElement.classList.add('anda')</script>
 </head>
 <body>
 <canvas id="lienzo" aria-hidden="true"></canvas>
 
 <header class="portada">
-<div class="cabeza"><p class="marca"><img src="img/tramalab.svg" width="916" height="150" alt="TRAMALab"><span>Planner</span></p><button type="button" id="como">Cómo está hecho</button></div>
+<div class="cabeza"><p class="marca"><img src="img/tramalab.svg" width="916" height="150" alt="TRAMALab"><span>Planner</span></p></div>
 <div class="tesis">
 <h1><span>Aplicación de escritorio </span><span>para planificar y producir </span><span>contenido de varias marcas.</span></h1>
 <div class="bajada">
-<p class="acciones"><button type="button" id="empezar">Ver el recorrido</button><button type="button" id="vermapa">Ver el mapa</button></p>
-<p class="dicho">Un mes de trabajo con una marca inventada, el vivero Media Sombra, en pantallas reales. <span class="modo">Bajá para recorrerlo a tu ritmo.</span></p>
+<p class="acciones"><button type="button" id="empezar">Avanzar solo</button><button type="button" id="vermapa">Ver el mapa</button></p>
+<p class="dicho">Un mes de trabajo con una marca inventada, el vivero Media Sombra, en pantallas reales. <span class="modo">Bajá para recorrerlo a tu ritmo, o dejá que avance solo: son 4&nbsp;minutos.</span></p>
 </div>
 </div>
 </header>
@@ -49,14 +49,12 @@
 <section><h3>8. Cliente</h3><p>El mes se comparte con la clienta.</p><p>Se revisa qué va a ver y se envía a su página.</p><p>La abre en el teléfono, sin instalar nada.</p><p>Aprueba lo que está bien.</p><p>En la placa del gato, pide un cambio.</p><p>El pedido llega a Inicio, con sus palabras.</p><p>Se rehace solo el dibujo de esa pieza.</p><p>Quedan la de antes y la nueva. Una persona elige.</p><p>La versión nueva vuelve a la clienta.</p><p>Le avisa que está el cambio que pidió, y la aprueba.</p></section>
 <section><h3>9. Feed</h3><p>Cómo va a quedar el perfil, antes de publicar.</p><p>Quedaron dos balcones seguidos.</p><p>Se tocan dos piezas y cambian de lugar y de fecha.</p></section>
 <section><h3>10. Resultados</h3><p>Al cierre del mes se cargan los números de cada pieza.</p><p>La del gato no fue la más vista: fue la más guardada.</p><p>Con los números, la IA propone qué repetir, ajustar y probar.</p><p>Lo aprobado entra en el pedido del mes siguiente.</p></section>
-<section><h3>11. Claro y oscuro</h3><p>Cada marca tiene su portada.</p><p>Dos modos, claro y oscuro. Los colores de cada marca no cambian.</p></section>
-<section><h3>12. Cómo está hecho</h3><p>Guardaba clientes, perfiles y planes.</p><p>Base nueva, conexión con la IA y otro diseño.</p><p>Placas, reels, campañas y la página del cliente.</p><p>La versión actual, con la interfaz rediseñada.</p><p>La aplicación y los datos están en la computadora del estudio.</p><p>La IA trabaja con 38 herramientas hechas para la app.</p><p>La clienta ve solo lo que se comparte con ella.</p><p>344 entregas de código y 1.678 pruebas automáticas.</p></section>
 <p>Diseño, dirección de arte y desarrollo: TRAMA. Todas las pantallas son grabaciones de la aplicación, aceleradas. Media Sombra es un cliente inventado: sus textos, sus piezas y sus números se prepararon antes de grabar.</p>
 </main>
 
 <nav class="pliego" aria-label="Mapa del recorrido" hidden><div class="ventanas"></div><ol class="indice"></ol></nav>
 
-<p class="rapido" aria-hidden="true" data-que=""><svg viewBox="0 0 28 20"><path d="M1 1l12 9L1 19zM14 1l12 9-12 9z"/></svg><span></span></p>
+<p class="rapido" aria-hidden="true" data-que=""><svg viewBox="0 0 28 20"><path d="M1 1l12 9L1 19zM14 1l12 9-12 9z"/></svg><svg class="abajo" viewBox="0 0 20 20"><path d="M7.500 1h5v9h5.500L10 19 2 10h5.500z"/></svg><span></span></p>
 
 <div class="barra" role="group" aria-label="Controles del recorrido" data-abierta="false" data-lejos="true">
 <div class="tramos" aria-hidden="true"></div>
@@ -68,6 +66,6 @@
 </div>
 </div>
 <script>if(location.protocol==='file:')window.CALIDAD_LOCAL='g'</script>
-<script src="recorrido.js?v=qg3izq"></script>
+<script src="recorrido.js?v=3det61"></script>
 </body>
 </html>
