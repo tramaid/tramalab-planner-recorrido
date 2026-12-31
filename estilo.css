@@ -1,0 +1,82 @@
+@font-face { font-family: Archivo; src: url(letras/archivo-condensada-var.woff2) format('woff2'); font-weight: 600 900; font-display: swap }
+@font-face { font-family: Inter; src: url(letras/inter-var.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
+@font-face { font-family: Figtree; src: url(letras/figtree-var.woff2) format('woff2'); font-weight: 300 900; font-display: swap }
+:root { color-scheme: only light; --fondo: #11100f; --letra: #f2eee6; --suave: #e9e3d8; --raya: #4a4640; --rojo: #e03c27; --margen: clamp(16px, 3.75vw, 72px); scrollbar-width: none }
+:root[data-papel="true"] { --letra: #11100f; --suave: #11100f; --raya: #b9b2a5 }
+::-webkit-scrollbar { display: none }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--fondo); color: var(--letra); font-family: Inter, sans-serif; -webkit-tap-highlight-color: transparent }
+p, ol { margin: 0; padding: 0; list-style: none }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+button:focus-visible { outline: 3px solid var(--letra); outline-offset: 3px }
+
+/* El recorrido escrito: lo leen los lectores de pantalla y queda a la vista si la página no puede dibujar. */
+.lectura { max-width: 42rem; margin: 0 auto; padding: 2rem var(--margen); line-height: 1.5 }
+.lectura h1, .lectura h2 { font-family: Archivo, sans-serif; font-weight: 900; line-height: 1 }
+.anda .lectura { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+html:not(.anda) :is(canvas, .barra, .rapido) { display: none }
+
+canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; touch-action: pan-y }
+
+.barra { position: fixed; z-index: 3; inset: auto 0 0; height: calc(clamp(84px, 12.2svh, 132px) + env(safe-area-inset-bottom)); padding: 0 var(--margen) env(safe-area-inset-bottom); display: grid; grid-template-columns: minmax(0, clamp(250px, 24vw, 460px)) minmax(0, 1fr) auto; align-items: center; column-gap: 24px; pointer-events: none }
+.barra::before { content: ''; position: absolute; inset: 0; background: var(--fondo); transform: translateY(105%); transition: transform .8s cubic-bezier(.16, 1, .3, 1) }
+.barra[data-abierta="true"]::before { transform: none }
+.barra > * { position: relative }
+.nombre, .texto { overflow: hidden; display: grid; align-items: center }
+.nombre > span, .texto > span { grid-area: 1 / 1; display: block }
+.nombre { font: 900 clamp(30px, 5.3svh, 58px)/1.14 Archivo, sans-serif; letter-spacing: -.012em; white-space: nowrap }
+.nombre b { color: var(--rojo); margin-right: .34em; font-weight: 900 }
+.texto { font-weight: 500; font-size: clamp(16px, 2.65svh, 30px); line-height: 1.28; color: var(--suave); letter-spacing: -.008em; text-wrap: balance }
+.controles { display: flex; gap: 4px; pointer-events: auto }
+.controles button { width: 48px; height: 48px; display: grid; place-items: center; background: var(--fondo); border-radius: 4px; transition: background .15s, color .15s }
+.controles svg { width: 26px; height: 26px; fill: currentColor }
+.controles :is(.pausa, .sigue, .otra, .si) { display: none }
+[data-es="pausa"] .pausa, [data-es="sigue"] .sigue, [data-es="otra"] .otra, [aria-pressed="true"] .si { display: inline }
+[aria-pressed="true"] .no { display: none }
+#seguir:not([data-es="pausa"]) { background: var(--rojo); color: #000 }
+#mapa[aria-expanded="true"] { background: var(--letra); color: var(--fondo) }
+@media (hover: hover) { .controles button:hover { background: var(--raya) } #seguir:not([data-es="pausa"]):hover { background: #f0563f } #mapa[aria-expanded="true"]:hover { background: var(--suave) } }
+
+.linea { position: absolute !important; inset: 0 var(--margen) auto; height: 2px; background: var(--raya); opacity: 0; transition: opacity .4s; pointer-events: none }
+[data-abierta="true"] .linea { opacity: 1; pointer-events: auto }
+.avance { position: absolute; inset: -1px 0 auto; height: 4px }
+.avance i { display: block; height: 100%; background: var(--rojo); transform-origin: 0 0; transform: scaleX(0) }
+.tramos button { position: absolute; top: -16px; height: 34px; min-width: 0 }
+.tramos button::before { content: ''; position: absolute; left: 0; top: 15px; width: 2px; height: 12px; background: var(--raya) }
+.tramos button.visto::before { background: var(--rojo) }
+.tramos span { position: absolute; left: 0; bottom: 30px; padding: 6px 10px; font: 600 14px/1.2 Inter, sans-serif; white-space: nowrap; background: var(--letra); color: var(--fondo); opacity: 0; pointer-events: none }
+.tramos button:nth-last-child(-n+3) span { left: auto; right: 0 }
+@media (hover: hover) { .tramos button:hover span { opacity: 1 } .tramos button:hover::after { content: ''; position: absolute; inset: 13px 0 auto; height: 6px; background: var(--letra) } }
+
+.rapido { position: fixed; z-index: 2; right: var(--margen); bottom: calc(clamp(84px, 12.2svh, 132px) + env(safe-area-inset-bottom) + 24px); display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 42px; background: var(--rojo); color: #000; font: 600 clamp(14px, 2.2svh, 22px)/1 Inter, sans-serif; opacity: 0; transition: opacity .25s; pointer-events: none }
+.rapido:not([data-que=""]) { opacity: 1 }
+.rapido svg { width: 24px; height: 17px }
+.rapido[data-que="carga"] svg { display: none }
+
+.pliego { position: fixed; z-index: 1; inset: 0; pointer-events: none }
+.pliego button { pointer-events: auto }
+.ventanas button { position: absolute }
+.ventanas button:focus-visible { outline-offset: 6px }
+.indice { display: none }
+
+/* Parada: el nombre y los botones arriba, el texto abajo. Los capítulos se eligen en el mapa. */
+@media (max-aspect-ratio: 9/10) {
+  .barra { height: calc(136px + env(safe-area-inset-bottom)); grid-template: 48px 1fr / minmax(0, 1fr) auto; padding-top: 14px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); gap: 4px 8px; align-items: center }
+  .nombre { font-size: clamp(28px, 7.6vw, 44px) }
+  .texto { grid-area: 2 / 1 / 3 / 3; align-self: start; font-size: clamp(16px, 4.3vw, 24px) }
+  .controles { grid-area: 1 / 2; gap: 0 }
+  .barra[data-abierta="false"] .controles { gap: 4px }
+  .tramos button { pointer-events: none }
+  .rapido { bottom: calc(136px + env(safe-area-inset-bottom) + 14px); height: 34px; padding: 0 12px }
+  .rapido svg { width: 18px; height: 13px }
+  .indice { position: absolute; inset: auto var(--margen) calc(136px + env(safe-area-inset-bottom)); padding-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, auto); grid-auto-flow: column; column-gap: 16px }
+  .indice button { width: 100%; min-height: 46px; text-align: left; font: 900 clamp(19px, 5.2vw, 30px)/1 Archivo, sans-serif; border-top: 1px solid var(--raya) }
+  .indice b { display: inline-block; min-width: 1.35em; color: var(--rojo) }
+}
+@media (min-width: 700px) and (max-aspect-ratio: 9/10) { .texto { font-size: 22px } }
+/* Teléfono acostado */
+@media (max-height: 480px) and (min-aspect-ratio: 9/10) { .barra { height: calc(64px + env(safe-area-inset-bottom)); column-gap: 14px; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto } .nombre { font-size: 25px } .texto { font-size: 15px; line-height: 1.2 } .barra[data-abierta="false"] .texto { visibility: hidden } .controles button { width: 44px; height: 44px } .rapido { bottom: calc(74px + env(safe-area-inset-bottom)); height: 30px } }
+@media (prefers-reduced-motion: reduce) { .barra::before, .linea, .rapido { transition: none } }
+@keyframes aparece { from { opacity: 0 } }
+.indice { animation: aparece .35s .6s both }
+@media (prefers-reduced-motion: reduce) { .indice { animation: none } }
