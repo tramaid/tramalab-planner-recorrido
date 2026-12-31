@@ -12,13 +12,15 @@ button:focus-visible { outline: 3px solid var(--letra); outline-offset: 3px }
 
 /* El recorrido escrito: lo leen los lectores de pantalla y queda a la vista si la página no puede dibujar. */
 .lectura { max-width: 42rem; margin: 0 auto; padding: 2rem var(--margen); line-height: 1.5 }
-.lectura h1, .lectura h2 { font-family: Archivo, sans-serif; font-weight: 900; line-height: 1 }
+.lectura :is(h2, h3) { font-family: Archivo, sans-serif; font-weight: 900; line-height: 1 }
 .anda .lectura { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-html:not(.anda) :is(canvas, .barra, .rapido) { display: none }
+html:not(.anda) :is(canvas, .barra, .rapido, .acciones, #como, .modo) { display: none }
 
 canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; touch-action: pan-y }
 
-.barra { position: fixed; z-index: 3; inset: auto 0 0; height: calc(clamp(84px, 12.2svh, 132px) + env(safe-area-inset-bottom)); padding: 0 var(--margen) env(safe-area-inset-bottom); display: grid; grid-template-columns: minmax(0, clamp(250px, 24vw, 460px)) minmax(0, 1fr) auto; align-items: center; column-gap: 24px; pointer-events: none }
+.barra { position: fixed; z-index: 3; inset: auto 0 0; height: calc(clamp(84px, 12.2svh, 132px) + env(safe-area-inset-bottom)); padding: 0 var(--margen) env(safe-area-inset-bottom); display: grid; grid-template-columns: minmax(0, clamp(250px, 24vw, 460px)) minmax(0, 1fr) auto; align-items: center; column-gap: 24px; pointer-events: none; transition: visibility 0s }
+.barra[data-lejos="true"] { visibility: hidden; transition-delay: .5s }
+.barra[data-lejos="true"] .controles { opacity: 0 }
 .barra::before { content: ''; position: absolute; inset: 0; background: var(--fondo); transform: translateY(105%); transition: transform .8s cubic-bezier(.16, 1, .3, 1) }
 .barra[data-abierta="true"]::before { transform: none }
 .barra > * { position: relative }
@@ -27,26 +29,25 @@ canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; to
 .nombre { font: 900 clamp(30px, 5.3svh, 58px)/1.14 Archivo, sans-serif; letter-spacing: -.012em; white-space: nowrap }
 .nombre b { color: var(--rojo); margin-right: .34em; font-weight: 900 }
 .texto { font-weight: 500; font-size: clamp(16px, 2.65svh, 30px); line-height: 1.28; color: var(--suave); letter-spacing: -.008em; text-wrap: balance }
-.controles { display: flex; gap: 4px; pointer-events: auto }
-.controles button { width: 48px; height: 48px; display: grid; place-items: center; background: var(--fondo); border-radius: 4px; transition: background .15s, color .15s }
-.controles svg { width: 26px; height: 26px; fill: currentColor }
-.controles :is(.pausa, .sigue, .otra, .si) { display: none }
-[data-es="pausa"] .pausa, [data-es="sigue"] .sigue, [data-es="otra"] .otra, [aria-pressed="true"] .si { display: inline }
-[aria-pressed="true"] .no { display: none }
-#seguir:not([data-es="pausa"]) { background: var(--rojo); color: #000 }
+.controles { display: flex; gap: 4px; pointer-events: auto; transition: opacity .3s }
+.controles button { min-width: 48px; height: 48px; padding: 0 11px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: clamp(14px, 1.05vw, 17px); background: var(--fondo); border-radius: 4px; transition: background .15s, color .15s }
+.controles span { display: none }
+@media (min-width: 1100px) and (min-aspect-ratio: 9/10) { .controles span { display: inline } #seguir { min-width: 9.6em; justify-content: flex-start } }
+.controles svg { flex: none; width: 26px; height: 26px; fill: currentColor }
+.controles :is(.pausa, .sigue, .otra) { display: none }
+[data-es="pausa"] .pausa, [data-es="sigue"] .sigue, [data-es="otra"] .otra { display: inline }
 #mapa[aria-expanded="true"] { background: var(--letra); color: var(--fondo) }
-@media (hover: hover) { .controles button:hover { background: var(--raya) } #seguir:not([data-es="pausa"]):hover { background: #f0563f } #mapa[aria-expanded="true"]:hover { background: var(--suave) } }
+@media (hover: hover) { .controles button:hover { background: var(--raya) } #mapa[aria-expanded="true"]:hover { background: var(--suave) } }
 
-.linea { position: absolute !important; inset: 0 var(--margen) auto; height: 2px; background: var(--raya); opacity: 0; transition: opacity .4s; pointer-events: none }
-[data-abierta="true"] .linea { opacity: 1; pointer-events: auto }
-.avance { position: absolute; inset: -1px 0 auto; height: 4px }
-.avance i { display: block; height: 100%; background: var(--rojo); transform-origin: 0 0; transform: scaleX(0) }
-.tramos button { position: absolute; top: -16px; height: 34px; min-width: 0 }
-.tramos button::before { content: ''; position: absolute; left: 0; top: 15px; width: 2px; height: 12px; background: var(--raya) }
-.tramos button.visto::before { background: var(--rojo) }
+/* Un tramo por capítulo: dice dónde estás y lleva a los otros. */
+.tramos { position: absolute !important; inset: 0 var(--margen) auto; display: flex; gap: 4px; opacity: 0; transition: opacity .4s; pointer-events: none }
+[data-abierta="true"] .tramos { opacity: 1; pointer-events: auto }
+.tramos button { position: relative; flex: 1; height: 34px; margin-top: -15px }
+.tramos button::before, .tramos i { content: ''; position: absolute; inset: 14px 0 auto; height: 4px; background: var(--raya) }
+.tramos i { background: var(--rojo); transform-origin: 0 0; transform: scaleX(0) }
 .tramos span { position: absolute; left: 0; bottom: 30px; padding: 6px 10px; font: 600 14px/1.2 Inter, sans-serif; white-space: nowrap; background: var(--letra); color: var(--fondo); opacity: 0; pointer-events: none }
-.tramos button:nth-last-child(-n+3) span { left: auto; right: 0 }
-@media (hover: hover) { .tramos button:hover span { opacity: 1 } .tramos button:hover::after { content: ''; position: absolute; inset: 13px 0 auto; height: 6px; background: var(--letra) } }
+.tramos button:nth-last-child(-n+2) span { left: auto; right: 0 }
+@media (hover: hover) { .tramos button:hover span { opacity: 1 } .tramos button:hover::before { background: var(--letra) } }
 
 .rapido { position: fixed; z-index: 2; right: var(--margen); bottom: calc(clamp(84px, 12.2svh, 132px) + env(safe-area-inset-bottom) + 24px); display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 42px; background: var(--rojo); color: #000; font: 600 clamp(14px, 2.2svh, 22px)/1 Inter, sans-serif; opacity: 0; transition: opacity .25s; pointer-events: none }
 .rapido:not([data-que=""]) { opacity: 1 }
@@ -59,13 +60,49 @@ canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; to
 .ventanas button:focus-visible { outline-offset: 6px }
 .indice { display: none }
 
+/* Portada */
+.portada { padding: clamp(20px, 3.6svh, 40px) var(--margen) 0 }
+.anda .portada { position: fixed; z-index: 2; inset: 0 0 auto; pointer-events: none; will-change: transform }
+.anda:not(.letras) .portada :is(h1, .bajada, #como, .marca span) { visibility: hidden }
+.portada :is(button, p, h1) { pointer-events: auto }
+.cabeza { display: flex; align-items: center; justify-content: space-between; gap: 24px }
+.marca { display: flex; align-items: center; font: 700 clamp(13px, 1.25vw, 20px)/1 Figtree, sans-serif; letter-spacing: .06em; text-transform: uppercase }
+.marca img { display: block; width: clamp(150px, 14.5vw, 240px); height: auto }
+.marca span { margin-left: clamp(12px, 1.2vw, 20px); padding: .7em 0 .7em clamp(12px, 1.2vw, 20px); border-left: 1px solid #615c54 }
+#como { min-height: 44px; white-space: nowrap; font-weight: 600; font-size: 16px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em }
+.tesis { margin-top: clamp(20px, 6.4svh, 96px) }
+.portada h1 { margin: 0; font: 900 clamp(40px, min(6.7vw, 11.6svh), 150px)/.95 Archivo, sans-serif; letter-spacing: -.012em }
+.portada h1 span { display: block; overflow: clip; overflow-clip-margin: .14em }
+.bajada { display: flex; align-items: center; gap: clamp(24px, 3.4vw, 64px); margin-top: clamp(20px, 3.6svh, 44px) }
+.acciones { display: flex; gap: 12px; flex: none }
+.acciones button { min-height: 52px; padding: 0 24px; font-weight: 600; font-size: 17px; border: 1px solid var(--letra); border-radius: 4px; transition: background .15s, color .15s }
+#empezar { background: var(--rojo); border-color: var(--rojo); color: #000 }
+@media (hover: hover) { #empezar:hover { background: #f0563f; border-color: #f0563f } #vermapa:hover { background: var(--letra); color: var(--fondo) } #como:hover { text-decoration-thickness: 3px } }
+.dicho { max-width: 34em; font-weight: 500; font-size: clamp(16px, 1.25vw, 21px); line-height: 1.42; color: var(--suave) }
+.modo { white-space: nowrap }
+.anda canvas { opacity: 0 }
+.lista canvas { opacity: 1 }
+@keyframes sube { from { transform: translateY(105%) } }
+@keyframes llega { from { opacity: 0; transform: translateY(14px) } }
+@media (prefers-reduced-motion: no-preference) { .letras .portada h1 span { animation: sube .8s cubic-bezier(.16, 1, .3, 1) both } .letras .portada h1 span:nth-child(2) { animation-delay: .07s } .letras .portada h1 span:nth-child(3) { animation-delay: .14s } .letras .bajada { animation: llega .6s .3s cubic-bezier(.16, 1, .3, 1) both } }
+
 /* Parada: el nombre y los botones arriba, el texto abajo. Los capítulos se eligen en el mapa. */
 @media (max-aspect-ratio: 9/10) {
   .barra { height: calc(136px + env(safe-area-inset-bottom)); grid-template: 48px 1fr / minmax(0, 1fr) auto; padding-top: 14px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); gap: 4px 8px; align-items: center }
   .nombre { font-size: clamp(28px, 7.6vw, 44px) }
   .texto { grid-area: 2 / 1 / 3 / 3; align-self: start; font-size: clamp(16px, 4.3vw, 24px) }
   .controles { grid-area: 1 / 2; gap: 0 }
-  .barra[data-abierta="false"] .controles { gap: 4px }
+  .portada h1 { font-size: clamp(40px, min(13.4vw, 8.2svh), 110px) }
+  .portada h1 { text-wrap: balance }
+  .portada h1 span { display: inline }
+  .cabeza { gap: 12px }
+  .marca img { width: clamp(128px, 33vw, 230px) }
+  .marca span { margin-left: 9px; padding-left: 9px; font-size: clamp(11.5px, 2.9vw, 18px) }
+  #como { font-size: clamp(14px, 3.8vw, 19px) }
+  .bajada { flex-direction: column-reverse; align-items: stretch; gap: 20px }
+  .acciones button { flex: 1; padding: 0 12px }
+  .modo { white-space: normal }
+  .tramos { gap: 3px }
   .tramos button { pointer-events: none }
   .rapido { bottom: calc(136px + env(safe-area-inset-bottom) + 14px); height: 34px; padding: 0 12px }
   .rapido svg { width: 18px; height: 13px }
@@ -73,10 +110,11 @@ canvas { position: fixed; inset: 0 auto auto 0; width: 100vw; display: block; to
   .indice button { width: 100%; min-height: 46px; text-align: left; font: 900 clamp(19px, 5.2vw, 30px)/1 Archivo, sans-serif; border-top: 1px solid var(--raya) }
   .indice b { display: inline-block; min-width: 1.35em; color: var(--rojo) }
 }
-@media (min-width: 700px) and (max-aspect-ratio: 9/10) { .texto { font-size: 22px } }
+@media (min-width: 700px) and (max-aspect-ratio: 9/10) { .texto { font-size: 22px } .acciones button { flex: none; padding: 0 28px } }
 /* Teléfono acostado */
-@media (max-height: 480px) and (min-aspect-ratio: 9/10) { .barra { height: calc(64px + env(safe-area-inset-bottom)); column-gap: 14px; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto } .nombre { font-size: 25px } .texto { font-size: 15px; line-height: 1.2 } .barra[data-abierta="false"] .texto { visibility: hidden } .controles button { width: 44px; height: 44px } .rapido { bottom: calc(74px + env(safe-area-inset-bottom)); height: 30px } }
-@media (prefers-reduced-motion: reduce) { .barra::before, .linea, .rapido { transition: none } }
+@media (max-height: 480px) and (min-aspect-ratio: 9/10) { .portada h1 { font-size: 11.5svh } .bajada { margin-top: 10px } .acciones button { min-height: 44px; font-size: 15px } .dicho { font-size: 14px; line-height: 1.3 } }
+@media (max-height: 480px) and (min-aspect-ratio: 9/10) { .barra { height: calc(64px + env(safe-area-inset-bottom)); column-gap: 14px; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto } .nombre { font-size: 25px } .texto { font-size: 15px; line-height: 1.2 } .controles button { min-width: 44px; height: 44px } .rapido { bottom: calc(74px + env(safe-area-inset-bottom)); height: 30px } }
+@media (prefers-reduced-motion: reduce) { .barra::before, .tramos, .rapido, .controles { transition: none } }
 @keyframes aparece { from { opacity: 0 } }
 .indice { animation: aparece .35s .6s both }
 @media (prefers-reduced-motion: reduce) { .indice { animation: none } }

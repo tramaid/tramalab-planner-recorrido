@@ -4,7 +4,7 @@ Un mes de trabajo en TRAMALab | Planner, contado con pantallas reales de la apli
 
 **Ver el recorrido:** https://tramaid.github.io/tramalab-planner-recorrido/
 
-Avanza solo. También se mueve con la rueda, el dedo, las flechas del teclado o desde el mapa.
+Arranca en la portada, quieto. Se recorre bajando, con las flechas del teclado o desde el mapa. El botón “Ver el recorrido” lo hace avanzar solo. No tiene sonido.
 
 Media Sombra es un cliente inventado: sus textos, sus piezas y sus números se prepararon antes de grabar.
 
